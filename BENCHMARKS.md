@@ -1,10 +1,10 @@
 # Test runs
 
-All runs were made on 28 December 2026 on one PC. Failed attempts are included, because they show where the time goes.
+One PC, 28 December 2026. The failed runs are here too, because they show where the time goes.
 
-**PC:** Intel Arc B580 12 GB (driver 32.0.101.9261), i5-12400, 32 GB RAM, Windows 11.
-**Software:** ComfyUI 0.50.0, comfy-kitchen 0.2.45, PyTorch 2.14.1+xpu, llama.cpp b13079.
-**Task:** the two-step text-to-image Magic Prompt with the same short prompt, 1:1, temperature 0.7, top_k 20, top_p 0.8, unless noted.
+- PC: Intel Arc B580 12 GB (driver 32.0.101.9261), i5-12400, 32 GB RAM, Windows 11.
+- Software: ComfyUI 0.50.0, comfy-kitchen 0.2.45, PyTorch 2.14.1+xpu, llama.cpp b13079.
+- Task: the two Magic Prompt steps for one short prompt at 1:1, temperature 0.7, top_k 20, top_p 0.8. The separate LoRA run and section 6 used another prompt at 1920x1088.
 
 "VRAM" is dedicated memory for the whole system. "Shared" is what spilled into normal RAM; 0.2-0.3 GB of it is normal.
 
@@ -26,7 +26,7 @@ Greedy decoding without the LoRA, `--reserve-vram 1.5`, 3 tokens for w4a8 and 7 
 
 | Layer | Calls per token | w4a8 | fp8 body, bf16 `lm_head` | int8 body, bf16 `lm_head` |
 |---|---|---|---|---|
-| `lm_head` | 1 | **1579 ms, +4.64 GB** | not in the top 8 | not in the top 8 |
+| `lm_head` | 1 | 1579 ms, +4.64 GB | not in the top 8 | not in the top 8 |
 | `gate_proj`, `up_proj`, `down_proj` | 36 each | 13 ms, +0.75 GB | 2.2 ms, +0.19 GB | 3.3 ms, +0.38 GB |
 | `q_proj`, `o_proj` | 36 each | 5 ms, +0.25 GB | 0.9 ms, +0.06 GB | 1.2 ms, +0.12 GB |
 | `k_proj`, `v_proj` | 36 each | 1.7 ms, +0.06 GB | 0.3 ms, +0.02 GB | 0.4 ms, +0.03 GB |
@@ -78,7 +78,15 @@ Diffusion model formats, same caption and seed, 2048x2048, one run each:
 | official `ideogram_4.6_int8_convrot.safetensors` | 9.15 | 127 s | 8.7 / 0.2 |
 | the same int8 file, `supports_int8_compute` forced to True | 11.21 | 148 s | 9.6 / 0.1 |
 
-Forcing int8 math helps the language model but makes drawing slower.
+So int8 math helps the language model but slows down drawing.
+
+Reserving less VRAM did not help:
+
+| Model | `--reserve-vram` | s/step | Total | VRAM / shared, GB |
+|---|---|---|---|---|
+| official int8 | 6 | 9.20 | 151 s | 10.2 / 6.9 |
+| official int8 | 5 | 14.76 | 217 s | 10.7 / 6.4 |
+| Q6_K GGUF | 6 | 8.71 | 154 s | 11.0 / 6.0 |
 
 ## 6. This tool from a clean folder
 
@@ -88,7 +96,4 @@ Forcing int8 math helps the language model but makes drawing slower.
 | `caption`, 1920x1088 | 860 tokens at 42 tokens/s |
 | prompt mode with drawing, 1920x1088 | 755 tokens at 42 tokens/s, 138 s in total including starting llama.cpp and ComfyUI |
 
-## What these numbers do not show
-
-- Other GPUs, drivers or operating systems.
-- Caption quality. Three captions per quant are not enough to judge it.
+Three captions per quant are not enough to judge caption quality.
