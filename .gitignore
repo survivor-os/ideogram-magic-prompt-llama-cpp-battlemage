@@ -1,0 +1,5 @@
+config.json
+*.gguf
+*.part
+*.log
+__pycache__/
