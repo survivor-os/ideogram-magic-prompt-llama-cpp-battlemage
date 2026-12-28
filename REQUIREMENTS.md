@@ -39,7 +39,7 @@ ComfyUI's own Python already has everything except possibly `gguf`:
 
 | File | Size | Notes |
 |---|---|---|
-| Ideogram 4.6 diffusion model | 7.4 GB as Q6_K GGUF (tested), 8.9 GB as the official int8 file (not tested) | non-commercial licence, login required |
+| Ideogram 4.6 diffusion model | 8.9 GB as the official int8 file, 7.4 GB as Q6_K GGUF (both tested) | non-commercial licence, login required |
 | `qwen3vl_8b_w4a8.safetensors` | 5.9 GB | Apache 2.0 |
 | `flux2-vae.safetensors` | 0.3 GB | from the Ideogram page |
 | Magic Prompt LoRA | 0.8 GB | from the Ideogram page, only needed once, for setup |

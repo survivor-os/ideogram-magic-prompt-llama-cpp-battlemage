@@ -70,6 +70,16 @@ Q8_0 without the LoRA plus a separate F16 LoRA GGUF (`--lora`), Vulkan: 874 toke
 
 Ideogram 4.6 Q6_K, 12 steps, 2048x2048, `--reserve-vram 7.5 --cache-none --disable-pinned-memory`: 116, 120, 143 and 150 s per picture, about 9.1 s per step in the one run where steps were timed.
 
+Diffusion model formats, same caption and seed, 2048x2048, one run each:
+
+| Model | s/step | Total | VRAM / shared, GB |
+|---|---|---|---|
+| Q6_K GGUF | 9.13 | 141 s | 8.1 / 0.2 |
+| official `ideogram_4.6_int8_convrot.safetensors` | 9.15 | 127 s | 8.7 / 0.2 |
+| the same int8 file, `supports_int8_compute` forced to True | 11.21 | 148 s | 9.6 / 0.1 |
+
+Forcing int8 math helps the language model but makes drawing slower.
+
 ## 6. This tool from a clean folder
 
 | Step | Result |
@@ -82,4 +92,3 @@ Ideogram 4.6 Q6_K, 12 steps, 2048x2048, `--reserve-vram 7.5 --cache-none --disab
 
 - Other GPUs, drivers or operating systems.
 - Caption quality. Three captions per quant are not enough to judge it.
-- The official int8 `.safetensors` diffusion model, which was not tested.

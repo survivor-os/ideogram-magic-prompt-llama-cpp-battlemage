@@ -2,6 +2,8 @@
 
 In ComfyUI on an Arc B580 the Ideogram 4.6 Magic Prompt runs at **0.1-0.4 tokens/s**, so one caption takes the better part of an hour. This small tool gets **42 tokens/s** on the same card, about 30 seconds per caption.
 
+**Drawing is not the problem.** Ideogram 4.6 itself draws fine on Arc with the official files. Only the optional Magic Prompt step, the language model that turns a short idea into a detailed caption, is slow. If you write your own detailed prompts, you do not need this.
+
 It lets [llama.cpp](https://github.com/ggml-org/llama.cpp) write the caption, unloads it, and then draws in ComfyUI. ComfyUI is not modified, and no compiler or Linux is needed.
 
 > **Experimental Linux and Docker version.** GitHub builds this image and checks that the programs start, but nobody has drawn a picture with it on a real Arc GPU yet. If you try it, please open an issue and tell how it went. The tested Windows version is in the [main](https://github.com/survivor-os/ideogram-magic-prompt-llama-cpp-battlemage) branch.
@@ -101,7 +103,7 @@ I tested this mode with files I converted myself, not with these exact downloads
 
 ## GGUF diffusion models
 
-The original ComfyUI-GGUF node does not know Ideogram yet ([#460](https://github.com/city96/ComfyUI-GGUF/pull/460)). Either use the official `.safetensors` model, or add `"ideogram"` to `IMG_ARCH_LIST` in `custom_nodes/ComfyUI-GGUF/loader.py`. The B580 tests used a Q6_K GGUF with that edit. The `.safetensors` model is supported but I have not tested it.
+The original ComfyUI-GGUF node does not know Ideogram yet ([#460](https://github.com/city96/ComfyUI-GGUF/pull/460)). Either use the official int8 `.safetensors` model, which needs no edits, or add `"ideogram"` to `IMG_ARCH_LIST` in `custom_nodes/ComfyUI-GGUF/loader.py`. Both draw at the same speed on the B580, about 9.1 s per step at 2048x2048. Most tests here used a Q6_K GGUF with that edit.
 
 ## Why ComfyUI is slow here
 
