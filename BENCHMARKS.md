@@ -87,6 +87,7 @@ Reserving less VRAM did not help:
 | official int8 | 6 | 9.20 | 151 s | 10.2 / 6.9 |
 | official int8 | 5 | 14.76 | 217 s | 10.7 / 6.4 |
 | Q6_K GGUF | 6 | 8.71 | 154 s | 11.0 / 6.0 |
+| Q6_K GGUF | 5 | 97.7 | stopped after 222 s | 11.5 / 0.6 |
 
 ## 6. This tool from a clean folder
 
