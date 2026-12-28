@@ -19,7 +19,9 @@ It lets [llama.cpp](https://github.com/ggml-org/llama.cpp) write the caption, un
 | `flux2-vae.safetensors` | `vae` | [ideogram-ai](https://huggingface.co/ideogram-ai/Ideogram-4.6-dev-Comfy) |
 | `qwen3vl_8b_ideogram_4.6_magic_prompt_lora_bf16.safetensors` | `loras` | [ideogram-ai](https://huggingface.co/ideogram-ai/Ideogram-4.6-dev-Comfy) |
 
-The ideogram-ai page asks you to log in and accept its licence first.
+The ideogram-ai page asks you to log in and accept its licence first. Exact versions and sizes are in [REQUIREMENTS.md](REQUIREMENTS.md).
+
+Linux: see the experimental Docker version in the [linux-docker](https://github.com/survivor-os/ideogram-magic-prompt-llama-cpp-battlemage/tree/linux-docker) branch.
 
 ## Setup
 

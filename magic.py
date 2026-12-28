@@ -19,7 +19,8 @@ import urllib.error
 import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-CONFIG = os.path.join(HERE, 'config.json')
+HOME = os.environ.get('MAGIC_PROMPT_HOME') or HERE  # where the config, the language model and the logs live
+CONFIG = os.path.join(HOME, 'config.json')
 COMFY, LLAMA = 'http://127.0.0.1:8188', 'http://127.0.0.1:8123'
 EXE = '.exe' if os.name == 'nt' else ''
 HF = 'https://huggingface.co/'
@@ -49,7 +50,7 @@ def alive(url):
 
 
 def start(cmd, cwd, url, name, limit=180):
-    log = os.path.join(HERE, name + '.log')
+    log = os.path.join(HOME, name + '.log')
     proc = subprocess.Popen(cmd, cwd=cwd, stdout=open(log, 'w', encoding='utf-8'), stderr=subprocess.STDOUT)
     t = time.time()
     while not alive(url):
@@ -131,7 +132,7 @@ def setup(a):
     vaes = find(models, ('vae',), 'flux2', 'vae')
     need(bool(vaes), f'flux2-vae.safetensors\n    {IDEO} -> models/vae')
 
-    gguf = os.path.abspath(a.gguf) if a.gguf else os.path.join(HERE, 'magic-prompt-8b-Q8_0.gguf')
+    gguf = os.path.abspath(a.gguf) if a.gguf else os.path.join(HOME, 'magic-prompt-8b-Q8_0.gguf')
     lora_gguf = os.path.abspath(a.lora) if a.lora else ''
     building = not a.gguf and not os.path.exists(gguf)
     loras = []
@@ -143,7 +144,7 @@ def setup(a):
         loras = find(models, ('loras',), 'ideogram', 'magic_prompt')
         need(bool(loras), f'Magic Prompt LoRA\n    {IDEO} (loras/) -> models/loras')
         need(os.path.exists(quantize), 'llama-quantize (comes with llama.cpp)')
-        free = shutil.disk_usage(HERE).free / 2 ** 30
+        free = shutil.disk_usage(HOME).free / 2 ** 30
         need(free > 25, f'25 GB of free disk space for the build, {free:.0f} GB free now\n    Only 8 GB stay used afterwards.')
     if missing:
         raise Problem('Fix this and run setup again:\n\n' + '\n'.join('  - ' + m for m in missing))
@@ -154,7 +155,7 @@ def setup(a):
     if building:
         sys.path.insert(0, HERE)  # ComfyUI's embedded Python does not add the script folder itself
         from build_gguf import build
-        tmp, part = os.path.join(HERE, 'tmp-bf16.gguf'), gguf + '.part'
+        tmp, part = os.path.join(HOME, 'tmp-bf16.gguf'), gguf + '.part'
         try:
             print('\nMerging the LoRA into the language model, about two minutes...', flush=True)
             build(os.path.join(app, 'comfy', 'text_encoders', 'qwen25_tokenizer'), clip, loras[0], tmp)
@@ -279,7 +280,7 @@ def draw_picture(c, text, w, h, seed):
         raise Problem('ComfyUI refused the workflow:\n' + e.read().decode(errors='replace')[:1500])
     while job not in (history := call(COMFY + '/history/' + job)):
         if comfy and comfy.poll() is not None:
-            raise Problem('ComfyUI stopped while drawing. See ' + os.path.join(HERE, 'comfyui.log'))
+            raise Problem('ComfyUI stopped while drawing. See ' + os.path.join(HOME, 'comfyui.log'))
         time.sleep(1)
     result = history[job]
     if result['status']['status_str'] != 'success':
