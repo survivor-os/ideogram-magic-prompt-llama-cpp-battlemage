@@ -3,3 +3,6 @@ config.json
 *.part
 *.log
 __pycache__/
+models/
+output/
+data/

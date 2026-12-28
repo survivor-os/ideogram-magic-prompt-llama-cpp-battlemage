@@ -1,0 +1,12 @@
+services:
+  magic:
+    build: .
+    image: ideogram-magic-prompt
+    devices:
+      - /dev/dri:/dev/dri
+    volumes:
+      - ./models:/comfyui/models
+      - ./output:/comfyui/output
+      - ./data:/data
+    stdin_open: true
+    tty: true

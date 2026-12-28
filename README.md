@@ -4,6 +4,45 @@ In ComfyUI on an Arc B580 the Ideogram 4.6 Magic Prompt runs at **0.1-0.4 tokens
 
 It lets [llama.cpp](https://github.com/ggml-org/llama.cpp) write the caption, unloads it, and then draws in ComfyUI. ComfyUI is not modified, and no compiler or Linux is needed.
 
+> **Experimental Linux and Docker version.** GitHub builds this image and checks that the programs start, but nobody has drawn a picture with it on a real Arc GPU yet. If you try it, please open an issue and tell how it went. The tested Windows version is in the [main](https://github.com/survivor-os/ideogram-magic-prompt-llama-cpp-battlemage) branch.
+
+## Docker on Linux
+
+You need a Linux PC with an Intel Arc GPU (for Battlemage I would take kernel 6.12 or newer), Docker with Compose, and about 40 GB of free disk space plus the models.
+
+1. Get this branch and make the folders:
+
+   ```bash
+   git clone -b linux-docker https://github.com/survivor-os/ideogram-magic-prompt-llama-cpp-battlemage.git
+   cd ideogram-magic-prompt-llama-cpp-battlemage
+   mkdir -p models/{diffusion_models,text_encoders,vae,loras} output data
+   ```
+
+2. Put the models from the table below into `models`. Use the official `.safetensors` diffusion model: the image does not contain the ComfyUI-GGUF node.
+3. Build the image and run setup once. The options after `--comfy-args` are for 12 GB cards:
+
+   ```bash
+   docker compose build
+   docker compose run --rm magic setup --comfy /comfyui --llama /opt/llama --comfy-args --reserve-vram 7.5 --cache-none --disable-pinned-memory
+   ```
+
+4. Draw. Pictures appear in `output`:
+
+   ```bash
+   docker compose run --rm magic draw "your prompt"
+   ```
+
+If the GPU is not found, check that it is visible inside the container:
+
+```bash
+docker compose run --rm --entrypoint vulkaninfo magic --summary
+docker compose run --rm --entrypoint python magic -c "import torch; print(torch.xpu.is_available())"
+```
+
+The container runs as root, so the files in `output` and `data` belong to root. The image downloads ComfyUI, PyTorch, llama.cpp and Intel's drivers from their own pages. This is not meant for Docker Desktop on Windows: use the main branch there.
+
+The rest of this page describes the Windows version.
+
 ## What you need
 
 - Windows and an Intel Arc GPU with 12 GB of VRAM or more. Only a B580 was tested.
@@ -20,8 +59,6 @@ It lets [llama.cpp](https://github.com/ggml-org/llama.cpp) write the caption, un
 | `qwen3vl_8b_ideogram_4.6_magic_prompt_lora_bf16.safetensors` | `loras` | [ideogram-ai](https://huggingface.co/ideogram-ai/Ideogram-4.6-dev-Comfy) |
 
 The ideogram-ai page asks you to log in and accept its licence first. Exact versions and sizes are in [REQUIREMENTS.md](REQUIREMENTS.md).
-
-Linux: see the experimental Docker version in the [linux-docker](https://github.com/survivor-os/ideogram-magic-prompt-llama-cpp-battlemage/tree/linux-docker) branch.
 
 ## Setup
 
